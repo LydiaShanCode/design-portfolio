@@ -12,6 +12,7 @@ const PlayBook = lazy(() => import('./PlayBook'))
 const PLAY_VERSIONS = [
   { key: 'v1', label: 'Grid', note: 'Bento grid of cards; clips open in a modal' },
   { key: 'v2', label: 'Flip book', note: 'Every experiment is a spread in a 3D book you page through' },
+  { key: 'v3', label: 'Scrapbook', note: 'A stuffed blue journal: collaged spreads, stickers to place, orbit and zoom' },
 ]
 
 // Every row adds up to the 12-column grid: upright clips take the narrow slot, landscape ones the wide
@@ -286,10 +287,10 @@ function PlayGrid() {
 
 function Play() {
   const version = useDesignVersion('playground-layout', PLAY_VERSIONS, { label: 'Playground' })
-  if (version !== 'v2') return <PlayGrid />
+  if (version === 'v1') return <PlayGrid />
   return (
     <Suspense fallback={null}>
-      <PlayBook />
+      <PlayBook variant={version === 'v3' ? 'scrapbook' : 'flip'} />
     </Suspense>
   )
 }

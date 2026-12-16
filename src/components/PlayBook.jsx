@@ -1,16 +1,15 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import KoiFish from './KoiFish'
-import TextScrub from './TextScrub'
-import Video from './Video'
-import IframePreview from './IframePreview'
 import { ArrowOutIcon, SoundIcon } from './PlayIcons'
-import { pinnedItem, postItems, restItems } from '../data/playItems'
+import ItemMedia from './book/ItemMedia'
+import { BASE_H, BASE_W, FIRST_ITEM_PAGE, ITEMS, LAST_PAGE, LAST_SPREAD, itemPage, pad, pageAt } from '../data/playBookPages'
 import paperTexture from '../assets/cardboard texture blue.webp'
+import ScrapPage, { ScrapStuffing } from './scrapbook/ScrapPage'
+import { ScrapContext } from './scrapbook/ScrapContext'
+import { StickerArt } from './scrapbook/ScrapStickers'
+import { STICKER_SIZES } from '../data/scrapStickers'
 import '../styles/play-book.css'
+import '../styles/scrapbook.css'
 
-// Pages are laid out at this size and scaled, so a page reads the same at any book size
-const BASE_W = 460
-const BASE_H = 600
 // The turning leaf is a chain of hinged strips; bending them is what makes the paper curl
 const STRIPS = 12
 // Degrees of curl at mid-turn. Above ~57° the free edge would swing past flat before landing.
@@ -19,23 +18,12 @@ const TURN_MS = 680
 const QUICK_TURN_MS = 360
 const SINGLE_PAGE_QUERY = '(max-width: 767px)'
 const PANEL_QUERY = '(min-width: 1100px)'
-const BASE_TILT_X = 24
-const BASE_TILT_Z = -1.5
-
-const ITEMS = [pinnedItem, ...postItems, ...restItems]
-const FIRST_ITEM_PAGE = 3
-const PAGES = [
-  { kind: 'cover' },
-  { kind: 'title' },
-  { kind: 'contents' },
-  ...ITEMS.flatMap((item, i) => [
-    { kind: 'text', item, number: i + 1 },
-    { kind: 'media', item, number: i + 1 },
-  ]),
-  { kind: 'back' },
-]
-const LAST_PAGE = PAGES.length - 1
-const LAST_SPREAD = PAGES.length / 2
+const SKINS = {
+  flip: { tiltX: 24, tiltZ: -1.5 },
+  scrapbook: { tiltX: 11, tiltZ: -0.8 },
+}
+const ZOOMS = [0.8, 1, 1.2, 1.4]
+const STICKER_STORE = 'playground-scrapbook-stickers'
 
 const STRIP_WEIGHTS = (() => {
   const total = ((STRIPS - 1) * STRIPS) / 2
@@ -45,8 +33,6 @@ const STRIP_WEIGHTS = (() => {
 const easeInOut = (k) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2)
 const easeOut = (k) => 1 - (1 - k) ** 3
 const clamp01 = (v) => Math.min(1, Math.max(0, v))
-const pad = (n) => String(n).padStart(2, '0')
-const itemPage = (i) => FIRST_ITEM_PAGE + i * 2
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -91,29 +77,6 @@ function turnPages(single, { from, to, dir }) {
   return dir > 0
     ? { left: from * 2 - 1, right: to * 2, front: from * 2, back: to * 2 - 1 }
     : { left: to * 2 - 1, right: from * 2, front: to * 2, back: from * 2 - 1 }
-}
-
-const pageAt = (index) => (index >= 0 && index <= LAST_PAGE ? PAGES[index] : null)
-
-function ItemMedia({ item, live, sound }) {
-  if (item.modalVideo) {
-    return live
-      ? <Video media={item.modalVideo} preload="auto" muted={!sound} className="book-media-video" />
-      : item.modalVideo.poster
-        ? <img src={item.modalVideo.poster} alt="" className="book-media-video" draggable="false" />
-        : null
-  }
-  if (!live) return <span className="book-media-standin">{item.title}</span>
-  switch (item.type) {
-    case 'koi':
-      return <div className="book-media-koi"><KoiFish /></div>
-    case 'text-scrub':
-      return <div className="book-media-scrub"><TextScrub /></div>
-    case 'iframe':
-      return <div className="book-media-frame"><IframePreview src={item.href} title={item.title} /></div>
-    default:
-      return null
-  }
 }
 
 function BookPage({ index, side, live, scale, width, height, sound, onToggleSound, onJump }) {
@@ -251,7 +214,7 @@ function BookPage({ index, side, live, scale, width, height, sound, onToggleSoun
 
 const sideOf = (single, index) => (single ? 'single' : index % 2 ? 'left' : 'right')
 
-function Leaf({ single, front, back, pageW, pageH, scale, stripRefs }) {
+function Leaf({ Page, single, front, back, pageW, pageH, scale, stripRefs }) {
   const stripW = pageW / STRIPS
   const renderStrip = (i) => (
     <div
@@ -262,7 +225,7 @@ function Leaf({ single, front, back, pageW, pageH, scale, stripRefs }) {
     >
       <div className="book-leaf-face">
         <div className="book-leaf-slice" style={{ transform: `translateX(${-i * stripW}px)` }}>
-          <BookPage index={front} side={sideOf(single, front)} scale={scale} width={pageW} height={pageH} />
+          <Page index={front} side={sideOf(single, front)} scale={scale} width={pageW} height={pageH} />
         </div>
         <div className="book-leaf-shade book-leaf-shade--front" />
       </div>
@@ -270,7 +233,7 @@ function Leaf({ single, front, back, pageW, pageH, scale, stripRefs }) {
         <div className="book-leaf-slice" style={{ transform: `translateX(${-(STRIPS - 1 - i) * stripW}px)` }}>
           {back === null
             ? <div className="book-page book-page--blank" style={{ width: pageW, height: pageH, '--paper': `url("${paperTexture}")` }} />
-            : <BookPage index={back} side={sideOf(single, back)} scale={scale} width={pageW} height={pageH} />}
+            : <Page index={back} side={sideOf(single, back)} scale={scale} width={pageW} height={pageH} />}
         </div>
         <div className="book-leaf-shade book-leaf-shade--back" />
       </div>
@@ -294,7 +257,10 @@ function ArrowIcon({ dir }) {
   )
 }
 
-function PlayBook() {
+function PlayBook({ variant = 'flip' }) {
+  const scrap = variant === 'scrapbook'
+  const skin = SKINS[variant] ?? SKINS.flip
+  const Page = scrap ? ScrapPage : BookPage
   const single = useMedia(SINGLE_PAGE_QUERY)
   const withPanel = useMedia(PANEL_QUERY)
   const stageRef = useRef(null)
@@ -308,6 +274,18 @@ function PlayBook() {
   const [turn, setTurn] = useState(null)
   const [sound, setSound] = useState(false)
   const [turned, setTurned] = useState(false)
+  const [mode, setMode] = useState('turn')
+  const [zoom, setZoom] = useState(1)
+  const [stickers, setStickers] = useState(() => {
+    if (!scrap) return {}
+    try {
+      return JSON.parse(localStorage.getItem(STICKER_STORE)) || {}
+    } catch {
+      return {}
+    }
+  })
+  const [selected, setSelected] = useState(null)
+  const [ghost, setGhost] = useState(null)
 
   const positionRef = useRef(0)
   const turnRef = useRef(null)
@@ -320,6 +298,8 @@ function PlayBook() {
   const rightSlotRef = useRef(null)
   const shiftRef = useRef(0)
   const tiltRef = useRef({ x: 0, y: 0, tx: 0, ty: 0, raf: 0 })
+  const orbitRef = useRef({ x: 0, y: 0 })
+  const ghostRef = useRef(null)
   const singleRef = useRef(single)
 
   const last = single ? LAST_PAGE : LAST_SPREAD
@@ -336,13 +316,16 @@ function PlayBook() {
   }, [])
 
   const { pageW, pageH, scale, offsetX } = useMemo(() => {
-    const panel = withPanel && !single ? 280 : 0
-    const availW = Math.max(size.w - panel - (single ? 40 : 96), 200)
-    const availH = Math.max(size.h - (single ? 280 : 250), 240)
+    const panel = withPanel && !single && !scrap ? 280 : 0
+    // The scrapbook leaves room around the block for the scraps poking out of it
+    const marginW = scrap ? (single ? 90 : 220) : single ? 40 : 96
+    const marginH = scrap ? (single ? 320 : 350) : single ? 280 : 250
+    const availW = Math.max(size.w - panel - marginW, 200)
+    const availH = Math.max(size.h - marginH, 240)
     const fromH = availH * (BASE_W / BASE_H)
     const w = Math.round(single ? Math.min(availW, fromH, 420) : Math.min(availW / 2, fromH, 520))
     return { pageW: w, pageH: Math.round(w * (BASE_H / BASE_W)), scale: w / BASE_W, offsetX: panel / 2 }
-  }, [size, single, withPanel])
+  }, [size, single, withPanel, scrap])
 
   const shiftFor = useCallback((pos) => {
     if (singleRef.current) return 0
@@ -355,9 +338,9 @@ function PlayBook() {
     const book = bookRef.current
     if (!book) return
     const { x, y } = tiltRef.current
-    const tiltX = singleRef.current ? BASE_TILT_X * 0.55 : BASE_TILT_X
-    book.style.transform = `rotateX(${tiltX + y}deg) rotateY(${x}deg) rotateZ(${BASE_TILT_Z}deg) translateX(${shiftRef.current}px)`
-  }, [])
+    const tiltX = singleRef.current ? skin.tiltX * 0.55 : skin.tiltX
+    book.style.transform = `rotateX(${tiltX + y}deg) rotateY(${x}deg) rotateZ(${skin.tiltZ}deg) translateX(${shiftRef.current}px)`
+  }, [skin])
 
   const applyProgress = useCallback((p) => {
     const t = turnRef.current
@@ -480,25 +463,15 @@ function PlayBook() {
     cancelAnimationFrame(tiltRef.current.raf)
   }, [])
 
-  useEffect(() => {
-    const onKey = (event) => {
-      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return
-      if (event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return
-      if (event.key === 'ArrowRight') go(1)
-      else if (event.key === 'ArrowLeft') go(-1)
-      else return
-      event.preventDefault()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [go])
-
   const settleTilt = useCallback(() => {
     const tilt = tiltRef.current
     if (tilt.raf) return
-    const step = () => {
-      tilt.x += (tilt.tx - tilt.x) * 0.08
-      tilt.y += (tilt.ty - tilt.y) * 0.08
+    let last = performance.now()
+    const step = (now) => {
+      const k = 1 - 0.92 ** (Math.min(now - last, 64) / 16.7)
+      last = now
+      tilt.x += (tilt.tx - tilt.x) * k
+      tilt.y += (tilt.ty - tilt.y) * k
       writeBookTransform()
       if (Math.abs(tilt.tx - tilt.x) + Math.abs(tilt.ty - tilt.y) > 0.01) {
         tilt.raf = requestAnimationFrame(step)
@@ -508,6 +481,118 @@ function PlayBook() {
     }
     tilt.raf = requestAnimationFrame(step)
   }, [writeBookTransform])
+
+  const updateSticker = useCallback((page, id, patch) => {
+    setStickers((all) => ({
+      ...all,
+      [page]: (all[page] ?? []).map((item) => (item.id === id ? { ...item, ...(typeof patch === 'function' ? patch(item) : patch) } : item)),
+    }))
+  }, [])
+
+  const removeSticker = useCallback((page, id) => {
+    setStickers((all) => ({ ...all, [page]: (all[page] ?? []).filter((item) => item.id !== id) }))
+    setSelected(null)
+  }, [])
+
+  const restackSticker = (page, id, dir) => {
+    setStickers((all) => {
+      const list = [...(all[page] ?? [])]
+      const i = list.findIndex((item) => item.id === id)
+      const j = i + dir
+      if (i < 0 || j < 0 || j >= list.length) return all
+      ;[list[i], list[j]] = [list[j], list[i]]
+      return { ...all, [page]: list }
+    })
+  }
+
+  const addSticker = useCallback((kind, page, x, y) => {
+    const id = `${Date.now().toString(36)}${Math.round(Math.random() * 1e4)}`
+    const r = Math.round(Math.random() * 28 - 14)
+    setStickers((all) => ({ ...all, [page]: [...(all[page] ?? []), { id, kind, x, y, r, s: 1 }] }))
+    setSelected({ page, id })
+  }, [])
+
+  useEffect(() => {
+    if (!scrap) return
+    try {
+      localStorage.setItem(STICKER_STORE, JSON.stringify(stickers))
+    } catch {
+      // Private mode or full storage: stickers just won't persist
+    }
+  }, [scrap, stickers])
+
+  useEffect(() => {
+    if (!ghost) return
+    const place = (event) => {
+      if (ghostRef.current) ghostRef.current.style.transform = `translate(${event.clientX}px, ${event.clientY}px) translate(-50%, -50%) rotate(-6deg)`
+    }
+    const drop = (event) => {
+      setGhost(null)
+      const slot = slotAtRef.current(event.clientX, event.clientY)
+      if (!slot) return
+      const x = ((event.clientX - slot.rect.left) / slot.rect.width) * BASE_W
+      const y = ((event.clientY - slot.rect.top) / slot.rect.height) * BASE_H
+      addSticker(ghost.kind, slot.index, x, y)
+    }
+    const cancel = () => setGhost(null)
+    window.addEventListener('pointermove', place)
+    window.addEventListener('pointerup', drop)
+    window.addEventListener('pointercancel', cancel)
+    return () => {
+      window.removeEventListener('pointermove', place)
+      window.removeEventListener('pointerup', drop)
+      window.removeEventListener('pointercancel', cancel)
+    }
+  }, [ghost, addSticker])
+
+  useEffect(() => {
+    const onKey = (event) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return
+      if (event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return
+      if (selected && (event.key === 'Delete' || event.key === 'Backspace')) removeSticker(selected.page, selected.id)
+      else if (selected && event.key === 'Escape') setSelected(null)
+      else if (event.key === 'ArrowRight') go(1)
+      else if (event.key === 'ArrowLeft') go(-1)
+      else return
+      event.preventDefault()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [go, selected, removeSticker])
+
+  const placeStickerFromKeyboard = (kind) => {
+    const slot = slotAtRef.current
+    const rect = (rightSlotRef.current ?? leftSlotRef.current)?.getBoundingClientRect()
+    if (!rect) return
+    const hit = slot(rect.left + rect.width / 2, rect.top + rect.height / 2)
+    if (hit) addSticker(kind, hit.index, BASE_W * (0.3 + Math.random() * 0.4), BASE_H * (0.3 + Math.random() * 0.4))
+  }
+
+  const changeMode = (next) => {
+    setMode(next)
+    setSelected(null)
+    stageRef.current?.classList.remove('is-over-page', 'is-over-sticker', 'is-over-action')
+  }
+
+  const resetView = () => {
+    orbitRef.current = { x: 0, y: 0 }
+    tiltRef.current.tx = 0
+    tiltRef.current.ty = 0
+    settleTilt()
+    setZoom(1)
+  }
+
+  const closeBook = () => {
+    if (turnRef.current || positionRef.current === 0) return
+    startTurn(0)
+  }
+
+  const stepZoom = (dir) => {
+    setZoom((current) => {
+      const i = ZOOMS.indexOf(current)
+      return ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, i + dir))]
+    })
+  }
 
   const setHoveredAction = (el) => {
     const prev = hoverActionRef.current
@@ -521,6 +606,26 @@ function PlayBook() {
 
   const onStagePointerMove = (event) => {
     const drag = dragRef.current
+    if (drag?.orbit) {
+      const orbit = orbitRef.current
+      orbit.x = Math.max(-50, Math.min(50, drag.ox + (event.clientX - drag.x) * 0.25))
+      orbit.y = Math.max(-28, Math.min(48, drag.oy - (event.clientY - drag.y) * 0.2))
+      tiltRef.current.tx = orbit.x
+      tiltRef.current.ty = orbit.y
+      settleTilt()
+      return
+    }
+    if (drag?.sticker) {
+      const dx = (event.clientX - drag.x) * drag.k
+      const dy = (event.clientY - drag.y) * drag.k
+      if (!drag.moved && Math.hypot(dx, dy) < 3) return
+      drag.moved = true
+      drag.nx = drag.sx + dx
+      drag.ny = drag.sy + dy
+      drag.el.style.left = `${drag.nx}px`
+      drag.el.style.top = `${drag.ny}px`
+      return
+    }
     if (drag?.action) {
       if (Math.abs(event.clientX - drag.x) > 8 || Math.abs(event.clientY - drag.y) > 8) {
         drag.action.classList.remove('is-pressed')
@@ -552,13 +657,15 @@ function PlayBook() {
       applyProgress(p)
       return
     }
-    if (event.pointerType !== 'mouse') return
-    stageRef.current?.classList.toggle('is-over-page', !!slotAt(event.clientX, event.clientY))
-    setHoveredAction(turnRef.current ? null : actionAt(stageRef.current, event.clientX, event.clientY))
+    if (event.pointerType !== 'mouse' || mode === 'orbit') return
+    const stage = stageRef.current
+    stage?.classList.toggle('is-over-page', mode === 'turn' && !!slotAt(event.clientX, event.clientY))
+    stage?.classList.toggle('is-over-sticker', mode === 'stick' && !!stickerAt(event.clientX, event.clientY))
+    setHoveredAction(turnRef.current ? null : actionAt(stage, event.clientX, event.clientY))
     if (prefersReducedMotion()) return
-    const rect = stageRef.current.getBoundingClientRect()
-    tiltRef.current.tx = ((event.clientX - rect.left) / rect.width - 0.5) * 3
-    tiltRef.current.ty = -((event.clientY - rect.top) / rect.height - 0.5) * 2
+    const rect = stage.getBoundingClientRect()
+    tiltRef.current.tx = orbitRef.current.x + ((event.clientX - rect.left) / rect.width - 0.5) * 3
+    tiltRef.current.ty = orbitRef.current.y - ((event.clientY - rect.top) / rect.height - 0.5) * 2
     settleTilt()
   }
 
@@ -572,22 +679,59 @@ function PlayBook() {
       if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) continue
       const distance = Math.abs(x - (rect.left + rect.right) / 2)
       if (distance < bestDistance) {
-        best = { side, rect }
+        best = { side, rect, index }
         bestDistance = distance
       }
     }
     return best
   }
+  const slotAtRef = useRef(slotAt)
+  slotAtRef.current = slotAt
+
+  const stickerAt = (x, y) => {
+    let hit = null
+    for (const el of stageRef.current?.querySelectorAll('.book-slot [data-sticker-id]') ?? []) {
+      const r = el.getBoundingClientRect()
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) hit = el
+    }
+    return hit
+  }
 
   const onStagePointerDown = (event) => {
-    if (event.button !== 0 || turnRef.current) return
-    const slot = slotAt(event.clientX, event.clientY)
-    if (!slot) return
+    if (event.button !== 0) return
+    const { clientX: x, clientY: y } = event
+    if (mode === 'orbit') {
+      event.currentTarget.setPointerCapture?.(event.pointerId)
+      dragRef.current = { orbit: true, x, y, ox: orbitRef.current.x, oy: orbitRef.current.y }
+      return
+    }
+    if (turnRef.current) return
+    if (mode === 'stick') {
+      const el = stickerAt(x, y)
+      const page = Number(el?.dataset.stickerPage)
+      const sticker = el && stickers[page]?.find((item) => item.id === el.dataset.stickerId)
+      if (sticker) {
+        event.currentTarget.setPointerCapture?.(event.pointerId)
+        const slotRect = el.closest('.book-slot').getBoundingClientRect()
+        setSelected({ page, id: sticker.id })
+        dragRef.current = { sticker: { page, id: sticker.id }, el, x, y, sx: sticker.x, sy: sticker.y, k: BASE_W / slotRect.width }
+        return
+      }
+    }
+    const slot = slotAt(x, y)
+    if (!slot) {
+      if (mode === 'stick') setSelected(null)
+      return
+    }
     event.currentTarget.setPointerCapture?.(event.pointerId)
-    const action = actionAt(stageRef.current, event.clientX, event.clientY)
+    const action = actionAt(stageRef.current, x, y)
     if (action) {
       action.classList.add('is-pressed')
-      dragRef.current = { action, x: event.clientX, y: event.clientY }
+      dragRef.current = { action, x, y }
+      return
+    }
+    if (mode === 'stick') {
+      setSelected(null)
       return
     }
     dragRef.current = {
@@ -605,7 +749,11 @@ function PlayBook() {
   const onPagePointerUp = () => {
     const drag = dragRef.current
     dragRef.current = null
-    if (!drag) return
+    if (!drag || drag.orbit) return
+    if (drag.sticker) {
+      if (drag.moved) updateSticker(drag.sticker.page, drag.sticker.id, { x: drag.nx, y: drag.ny })
+      return
+    }
     if (drag.action) {
       drag.action.classList.remove('is-pressed')
       drag.action.click()
@@ -625,8 +773,8 @@ function PlayBook() {
   const onStagePointerLeave = () => {
     stageRef.current?.classList.remove('is-over-page')
     setHoveredAction(null)
-    tiltRef.current.tx = 0
-    tiltRef.current.ty = 0
+    tiltRef.current.tx = orbitRef.current.x
+    tiltRef.current.ty = orbitRef.current.y
     settleTilt()
   }
 
@@ -657,14 +805,31 @@ function PlayBook() {
     return `${position * 2 - 1}–${Math.min(position * 2, LAST_PAGE - 1)} / ${LAST_PAGE - 1}`
   })()
 
+  const slotDecor = (side, index) => scrap && pageAt(index) && (
+    <>
+      <ScrapStuffing side={side === 'left' ? 'left' : 'right'} scale={scale} />
+      {index !== 0 && index !== LAST_PAGE && <div className={`scrap-board scrap-board--${side === 'left' ? 'left' : 'right'}`} aria-hidden="true" />}
+    </>
+  )
+
+  const selectedSticker = selected && stickers[selected.page]?.find((item) => item.id === selected.id)
+  const scrapContext = useMemo(() => ({ stickers, selected: selected?.id ?? null }), [stickers, selected])
+
+  const hint = (() => {
+    if (mode === 'stick') return 'Drag a sticker onto the page. Drag a placed one to move it.'
+    if (mode === 'orbit') return 'Drag anywhere to turn the book around'
+    if (position === 0) return single ? 'Tap the cover to open' : 'Drag the cover to open'
+    return single ? 'Swipe or tap to turn' : 'Drag a page or use ← →'
+  })()
+
   return (
     <section
       id="play"
-      className={`book-view${single ? ' book-view--single' : ''}`}
-      aria-roledescription="flip book"
+      className={`book-view${single ? ' book-view--single' : ''}${scrap ? ' book-view--scrap' : ''}`}
+      aria-roledescription={scrap ? 'scrapbook' : 'flip book'}
       aria-label="Playground"
     >
-      {withPanel && !single && (
+      {withPanel && !single && !scrap && (
         <nav className="book-panel" aria-label="Contents">
           <span className="book-panel-title">Contents</span>
           <ol className="book-panel-list">
@@ -687,84 +852,161 @@ function PlayBook() {
         </nav>
       )}
 
-      <div
-        ref={stageRef}
-        className="book-stage"
-        onPointerDown={onStagePointerDown}
-        onPointerMove={onStagePointerMove}
-        onPointerUp={onPagePointerUp}
-        onPointerCancel={onPagePointerUp}
-        onPointerLeave={onStagePointerLeave}
-      >
-        {pageW > 0 && (
-          <div className="book-scene" style={{ transform: `translateX(${offsetX}px)` }}>
-            <div
-              ref={bookRef}
-              className="book"
-              style={{ width: single ? pageW : pageW * 2, height: pageH }}
-            >
-              {!single && (
-                <div
-                  ref={leftSlotRef}
-                  className="book-slot book-slot--left"
-                  style={{ width: pageW, height: pageH, boxShadow: pageAt(view.left) ? stack(leftCount, -1) : 'none' }}
-                >
-                  {pageAt(view.left) && <div className="book-floor-shadow" aria-hidden="true" />}
-                  <BookPage key={view.left} index={view.left} side="left" live {...pageProps} />
-                  <div ref={leftShadowRef} className="book-slot-shadow book-slot-shadow--left" />
-                </div>
-              )}
-              <div
-                ref={rightSlotRef}
-                className="book-slot book-slot--right"
-                style={{ left: single ? 0 : pageW, width: pageW, height: pageH, boxShadow: pageAt(view.right) ? stack(rightCount, 1) : 'none' }}
-              >
-                {pageAt(view.right) && <div className="book-floor-shadow" aria-hidden="true" />}
-                <BookPage key={view.right} index={view.right} side={single ? 'single' : 'right'} live {...pageProps} />
-                <div ref={rightShadowRef} className="book-slot-shadow book-slot-shadow--right" />
-              </div>
-              {turn && (
-                <Leaf
-                  single={single}
-                  front={view.front}
-                  back={view.back}
-                  pageW={pageW}
-                  pageH={pageH}
-                  scale={scale}
-                  stripRefs={stripRefs}
-                />
-              )}
+      {scrap && (
+        <header className="scrap-header">
+          <h1 className="scrap-title">Lydia&rsquo;s playground book</h1>
+          {selectedSticker ? (
+            <div className="scrap-toolbar" role="toolbar" aria-label="Selected sticker">
+              <button type="button" className="scrap-text-button" onClick={() => updateSticker(selected.page, selected.id, (item) => ({ r: item.r - 15 }))}>↺ rotate</button>
+              <button type="button" className="scrap-text-button" onClick={() => updateSticker(selected.page, selected.id, (item) => ({ r: item.r + 15 }))}>rotate ↻</button>
+              <button type="button" className="scrap-text-button" onClick={() => updateSticker(selected.page, selected.id, (item) => ({ s: Math.max(0.4, item.s * 0.85) }))}>smaller</button>
+              <button type="button" className="scrap-text-button" onClick={() => updateSticker(selected.page, selected.id, (item) => ({ s: Math.min(2.6, item.s * 1.18) }))}>larger</button>
+              <button type="button" className="scrap-text-button" onClick={() => restackSticker(selected.page, selected.id, 1)}>forward</button>
+              <button type="button" className="scrap-text-button" onClick={() => restackSticker(selected.page, selected.id, -1)}>backward</button>
+              <button type="button" className="scrap-text-button" onClick={() => removeSticker(selected.page, selected.id)}>remove</button>
             </div>
-          </div>
-        )}
-      </div>
+          ) : (
+            <p className="scrap-hint">{hint}</p>
+          )}
+        </header>
+      )}
 
-      <div className="book-controls" style={{ transform: `translateX(${offsetX}px)` }}>
-        <button
-          type="button"
-          className="book-arrow"
-          onClick={() => go(-1)}
-          disabled={position === 0 && !turn}
-          aria-label="Previous page"
-          data-hoverable
+      <ScrapContext.Provider value={scrapContext}>
+        <div
+          ref={stageRef}
+          className={`book-stage${scrap ? ` is-${mode}` : ''}`}
+          onPointerDown={onStagePointerDown}
+          onPointerMove={onStagePointerMove}
+          onPointerUp={onPagePointerUp}
+          onPointerCancel={onPagePointerUp}
+          onPointerLeave={onStagePointerLeave}
         >
-          <ArrowIcon dir={-1} />
-        </button>
-        <span className="book-count" aria-live="polite">{label}</span>
-        <button
-          type="button"
-          className="book-arrow"
-          onClick={() => go(1)}
-          disabled={position === last && !turn}
-          aria-label="Next page"
-          data-hoverable
-        >
-          <ArrowIcon dir={1} />
-        </button>
-      </div>
-      <p className={`book-hint${turned ? ' is-hidden' : ''}`} style={{ transform: `translateX(${offsetX}px)` }} aria-hidden="true">
-        {single ? 'Swipe or tap to turn' : 'Drag a page or use ← →'}
-      </p>
+          {pageW > 0 && (
+            <div className="book-scene" style={{ transform: `translateX(${offsetX}px) scale(${zoom})` }}>
+              <div
+                ref={bookRef}
+                className="book"
+                style={{ width: single ? pageW : pageW * 2, height: pageH }}
+              >
+                {!single && (
+                  <div
+                    ref={leftSlotRef}
+                    className="book-slot book-slot--left"
+                    style={{ width: pageW, height: pageH, boxShadow: pageAt(view.left) ? stack(leftCount, -1) : 'none' }}
+                  >
+                    {pageAt(view.left) && <div className="book-floor-shadow" aria-hidden="true" />}
+                    {slotDecor('left', view.left)}
+                    <Page key={view.left} index={view.left} side="left" live {...pageProps} />
+                    <div ref={leftShadowRef} className="book-slot-shadow book-slot-shadow--left" />
+                  </div>
+                )}
+                <div
+                  ref={rightSlotRef}
+                  className="book-slot book-slot--right"
+                  style={{ left: single ? 0 : pageW, width: pageW, height: pageH, boxShadow: pageAt(view.right) ? stack(rightCount, 1) : 'none' }}
+                >
+                  {pageAt(view.right) && <div className="book-floor-shadow" aria-hidden="true" />}
+                  {slotDecor('right', view.right)}
+                  <Page key={view.right} index={view.right} side={single ? 'single' : 'right'} live {...pageProps} />
+                  <div ref={rightShadowRef} className="book-slot-shadow book-slot-shadow--right" />
+                </div>
+                {turn && (
+                  <Leaf
+                    Page={Page}
+                    single={single}
+                    front={view.front}
+                    back={view.back}
+                    pageW={pageW}
+                    pageH={pageH}
+                    scale={scale}
+                    stripRefs={stripRefs}
+                  />
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </ScrapContext.Provider>
+
+      {scrap ? (
+        <>
+          {mode === 'stick' && (
+            <div className="scrap-tray" role="toolbar" aria-label="Stickers">
+              {Object.keys(STICKER_SIZES).map((kind) => (
+                <button
+                  key={kind}
+                  type="button"
+                  className="scrap-tray-item"
+                  aria-label={`Add ${kind} sticker`}
+                  onPointerDown={(event) => {
+                    if (event.button !== 0) return
+                    event.preventDefault()
+                    setGhost({ kind, x: event.clientX, y: event.clientY })
+                  }}
+                  onClick={(event) => {
+                    if (event.detail === 0) placeStickerFromKeyboard(kind)
+                  }}
+                >
+                  <span><StickerArt kind={kind} /></span>
+                </button>
+              ))}
+            </div>
+          )}
+          <nav className="scrap-modes" aria-label="Book controls">
+            {['turn', 'stick', 'orbit'].map((name) => (
+              <button key={name} type="button" className="scrap-text-button" aria-pressed={mode === name} onClick={() => changeMode(name)}>
+                {name}
+              </button>
+            ))}
+            <span className="scrap-modes-gap" aria-hidden="true" />
+            <button type="button" className="scrap-text-button" aria-label="Zoom out" disabled={zoom === ZOOMS[0]} onClick={() => stepZoom(-1)}>−</button>
+            <button type="button" className="scrap-text-button" aria-label="Zoom in" disabled={zoom === ZOOMS[ZOOMS.length - 1]} onClick={() => stepZoom(1)}>+</button>
+            <span className="scrap-modes-gap" aria-hidden="true" />
+            <button type="button" className="scrap-text-button" onClick={resetView}>front</button>
+            <button type="button" className="scrap-text-button" disabled={position === 0 && !turn} onClick={closeBook}>close</button>
+          </nav>
+          {ghost && (
+            <div
+              ref={ghostRef}
+              className="scrap-ghost"
+              style={{ width: STICKER_SIZES[ghost.kind] * scale * zoom, transform: `translate(${ghost.x}px, ${ghost.y}px) translate(-50%, -50%) rotate(-6deg)` }}
+              aria-hidden="true"
+            >
+              <StickerArt kind={ghost.kind} />
+            </div>
+          )}
+          <span className="sr-only" aria-live="polite">{label}</span>
+        </>
+      ) : (
+        <>
+          <div className="book-controls" style={{ transform: `translateX(${offsetX}px)` }}>
+            <button
+              type="button"
+              className="book-arrow"
+              onClick={() => go(-1)}
+              disabled={position === 0 && !turn}
+              aria-label="Previous page"
+              data-hoverable
+            >
+              <ArrowIcon dir={-1} />
+            </button>
+            <span className="book-count" aria-live="polite">{label}</span>
+            <button
+              type="button"
+              className="book-arrow"
+              onClick={() => go(1)}
+              disabled={position === last && !turn}
+              aria-label="Next page"
+              data-hoverable
+            >
+              <ArrowIcon dir={1} />
+            </button>
+          </div>
+          <p className={`book-hint${turned ? ' is-hidden' : ''}`} style={{ transform: `translateX(${offsetX}px)` }} aria-hidden="true">
+            {single ? 'Swipe or tap to turn' : 'Drag a page or use ← →'}
+          </p>
+        </>
+      )}
     </section>
   )
 }
