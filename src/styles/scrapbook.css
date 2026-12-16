@@ -1,0 +1,1001 @@
+/* Scrapbook skin for the Playground book (playground-layout v3) */
+.book-view--scrap {
+  --scrap-blue: var(--color-primary);
+  --scrap-blue-soft: color-mix(in srgb, var(--color-primary) 14%, #fff);
+  --scrap-blue-mid: color-mix(in srgb, var(--color-primary) 55%, #fff);
+  --scrap-plush-hi: color-mix(in srgb, var(--color-primary) 78%, #fff);
+  --scrap-paper: #fbfaf6;
+  --scrap-ink: #1d1f2b;
+  --scrap-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --scrap-fur: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .45' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeGaussianBlur stdDeviation='.7'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 -.38'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --scrap-tufts: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='t'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.03' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 -.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23t)'/%3E%3C/svg%3E");
+}
+
+.book-view--scrap .book-stage {
+  perspective: 2600px;
+  perspective-origin: 50% 40%;
+}
+
+.book-view--scrap .book-scene {
+  margin-top: 46px;
+  transition: transform 320ms var(--ease-smooth);
+}
+
+.book-view--scrap .book-floor-shadow {
+  inset: 2% -4% -3%;
+  transform: translateZ(-3px);
+  box-shadow: 0 40px 60px -18px rgb(var(--shadow-tint) / 0.26), 0 14px 24px -10px rgb(var(--shadow-tint) / 0.16);
+}
+
+.book-view--scrap .book-stage.is-orbit {
+  cursor: grab;
+  touch-action: none;
+}
+
+.book-view--scrap .book-stage.is-orbit:active {
+  cursor: grabbing;
+}
+
+.book-view--scrap .book-stage.is-stick {
+  touch-action: none;
+}
+
+.book-view--scrap .book-stage.is-over-sticker {
+  cursor: grab;
+}
+
+.book-view--scrap .book-stage.is-over-sticker:active {
+  cursor: grabbing;
+}
+
+/* Paper */
+.scrap-page {
+  background-color: var(--scrap-paper);
+  background-image: var(--scrap-noise);
+  background-size: 160px;
+  background-blend-mode: soft-light;
+  color: var(--scrap-ink);
+}
+
+.book-view--scrap .book-page--blank {
+  background: var(--scrap-paper);
+}
+
+.scrap-page .book-page-inner {
+  padding: 0;
+  display: block;
+}
+
+.scrap-page .book-page-inner > * {
+  position: absolute;
+}
+
+.scrap-page .book-folio {
+  bottom: 18px;
+  color: color-mix(in srgb, var(--scrap-ink) 45%, transparent);
+}
+
+/* Cover boards peeking around the open pages, and the plush cover itself */
+.scrap-board {
+  position: absolute;
+  top: -8px;
+  bottom: -9px;
+  border-radius: 6px;
+  background-color: var(--scrap-blue);
+  background-image: var(--scrap-fur), var(--scrap-tufts);
+  background-size: 240px, 400px;
+  transform: translateZ(-2px);
+  pointer-events: none;
+}
+
+.scrap-board--left {
+  left: -10px;
+  right: 0;
+  border-radius: 8px 2px 2px 8px;
+}
+
+.scrap-board--right {
+  left: 0;
+  right: -10px;
+  border-radius: 2px 8px 8px 2px;
+}
+
+.book-view--scrap .book-page--cover,
+.book-view--scrap .book-page--back {
+  background: var(--scrap-blue);
+  border-radius: 4px 10px 10px 4px;
+  overflow: hidden;
+}
+
+.book-view--scrap .book-page--back {
+  border-radius: 10px 4px 4px 10px;
+}
+
+.book-view--scrap .book-page--cover::after,
+.book-view--scrap .book-page--back::after {
+  background: none;
+}
+
+.scrap-plush {
+  inset: 0;
+  background-color: var(--scrap-blue);
+  background-image:
+    radial-gradient(120% 80% at 30% 18%, rgb(255 255 255 / 0.14), transparent 60%),
+    var(--scrap-fur),
+    var(--scrap-tufts);
+  background-size: auto, 240px, 400px;
+  box-shadow:
+    inset 0 0 0 2px rgb(255 255 255 / 0.06),
+    inset 0 0 38px rgb(0 0 40 / 0.4),
+    inset 14px 0 18px -10px rgb(0 0 30 / 0.35);
+}
+
+.scrap-ribbon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 760px;
+  height: 58px;
+  margin: -29px 0 0 -380px;
+  border-radius: 29px;
+  background-color: var(--scrap-plush-hi);
+  background-image: var(--scrap-fur), var(--scrap-tufts);
+  background-size: 240px, 400px;
+  box-shadow:
+    0 6px 10px -2px rgb(0 0 40 / 0.35),
+    inset 0 2px 6px rgb(255 255 255 / 0.25),
+    inset 0 -6px 10px rgb(0 0 40 / 0.25);
+}
+
+.scrap-ribbon--a {
+  transform: rotate(52deg);
+}
+
+.scrap-ribbon--b {
+  transform: rotate(-52deg);
+}
+
+.scrap-charm {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 48px;
+  margin: -8px 0 0 -24px;
+  transform: rotate(-8deg);
+  transform-origin: 50% 6px;
+  filter: drop-shadow(0 4px 4px rgb(0 0 40 / 0.4));
+}
+
+.scrap-charm svg {
+  display: block;
+  width: 100%;
+}
+
+.scrap-woven {
+  position: absolute;
+  right: 34px;
+  bottom: 40px;
+  padding: 7px 12px;
+  background: #f7f6f1;
+  border-radius: 2px;
+  outline: 1px dashed rgb(0 29 217 / 0.45);
+  outline-offset: -4px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--scrap-blue);
+  box-shadow: 0 2px 3px rgb(0 0 40 / 0.35);
+  transform: rotate(-2deg);
+}
+
+.scrap-woven--back {
+  right: auto;
+  left: 40px;
+}
+
+/* Stuffing */
+.scrap-stuffing {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 460px;
+  height: 600px;
+  transform-origin: top left;
+  pointer-events: none;
+}
+
+.scrap-stuffing > * {
+  position: absolute;
+  box-shadow: 0 2px 4px rgb(var(--shadow-tint) / 0.16);
+}
+
+.scrap-stuff-photo {
+  padding: 7px;
+  background: #fff;
+}
+
+.scrap-stuff-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.scrap-stuff-ticket {
+  display: grid;
+  place-items: center;
+  background: var(--scrap-blue-soft);
+  border: 1px solid rgb(0 29 217 / 0.25);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--scrap-blue);
+}
+
+.scrap-stuff-ticket.is-vertical span {
+  writing-mode: vertical-rl;
+}
+
+.scrap-stuff-card {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 13px, rgb(0 29 217 / 0.16) 13px 14px),
+    #fff;
+}
+
+/* Shared scraps */
+.scrap-tape {
+  height: 26px;
+  opacity: 0.88;
+  clip-path: polygon(0 12%, 4% 0, 96% 0, 100% 18%, 97% 50%, 100% 84%, 96% 100%, 4% 100%, 0 88%, 3% 50%);
+}
+
+.scrap-tape--gingham {
+  background-color: #fff;
+  background-image:
+    linear-gradient(90deg, rgb(0 29 217 / 0.42) 50%, transparent 50%),
+    linear-gradient(rgb(0 29 217 / 0.42) 50%, transparent 50%);
+  background-size: 10px 10px;
+}
+
+.scrap-tape--stripe {
+  background: repeating-linear-gradient(-45deg, var(--scrap-blue-mid) 0 5px, #fff 5px 10px);
+}
+
+.scrap-tape--vellum {
+  background: rgb(220 226 255 / 0.72);
+  opacity: 1;
+}
+
+.scrap-gingham {
+  background-color: #fff;
+  background-image:
+    linear-gradient(90deg, rgb(0 29 217 / 0.5) 50%, transparent 50%),
+    linear-gradient(rgb(0 29 217 / 0.5) 50%, transparent 50%);
+  background-size: 16px 16px;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 12px 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 12px 100%;
+}
+
+.scrap-envelope {
+  background: #fff;
+  border: 7px solid transparent;
+  border-image: repeating-linear-gradient(-45deg, var(--scrap-blue) 0 9px, #fff 9px 18px, var(--scrap-blue-mid) 18px 27px, #fff 27px 36px) 7;
+}
+
+.scrap-ticket {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 26px 14px;
+  background: #fff;
+  box-shadow: 0 2px 5px rgb(var(--shadow-tint) / 0.16);
+  -webkit-mask: radial-gradient(circle 11px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 11px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 11px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 11px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+}
+
+.scrap-ticket::before {
+  content: '';
+  position: absolute;
+  inset: 7px 9px;
+  border: 1px solid rgb(0 29 217 / 0.35);
+  pointer-events: none;
+}
+
+.scrap-ticket-top,
+.scrap-ticket-foot {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--scrap-blue);
+}
+
+.scrap-ticket-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 40px;
+  font-weight: 500;
+  line-height: 0.96;
+  letter-spacing: -0.5px;
+  color: var(--scrap-ink);
+}
+
+.scrap-stamp {
+  width: 112px;
+  height: 136px;
+  padding: 9px;
+  background: #fff;
+  filter: drop-shadow(0 2px 2px rgb(var(--shadow-tint) / 0.18));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle 4px, #0000 97%, #000) -5px -5px / 11px 11px round;
+  mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle 4px, #0000 97%, #000) -5px -5px / 11px 11px round;
+}
+
+.scrap-stamp-inner {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px 9px;
+  background: var(--scrap-blue);
+  color: #fff;
+}
+
+.scrap-stamp-value {
+  font-family: var(--font-serif);
+  font-size: 46px;
+  line-height: 0.8;
+}
+
+.scrap-stamp-label {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.scrap-note {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 28px 22px 20px 34px;
+  background:
+    linear-gradient(90deg, transparent 22px, rgb(0 29 217 / 0.28) 22px 23px, transparent 23px),
+    repeating-linear-gradient(0deg, transparent 0 21px, rgb(0 29 217 / 0.14) 21px 22px),
+    #fff;
+  background-position: 0 0, 0 6px, 0 0;
+  box-shadow: 0 2px 5px rgb(var(--shadow-tint) / 0.14);
+}
+
+.scrap-note-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--scrap-ink);
+}
+
+.scrap-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.scrap-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid rgb(0 29 217 / 0.3);
+  border-radius: var(--radius-full);
+  background: var(--scrap-blue-soft);
+  font-family: 'Geist', system-ui, sans-serif;
+  font-size: 12px;
+  color: var(--scrap-blue);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 200ms var(--ease-smooth), color 200ms var(--ease-smooth), transform 200ms var(--ease-smooth);
+}
+
+.scrap-action.is-hover,
+.scrap-action:hover {
+  background: var(--scrap-blue);
+  color: #fff;
+}
+
+.scrap-action.is-pressed,
+.scrap-action:active {
+  transform: scale(0.96);
+}
+
+.scrap-action:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.scrap-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px 8px;
+  background: #fff;
+  box-shadow: 0 2px 4px rgb(var(--shadow-tint) / 0.14);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: var(--scrap-ink);
+}
+
+.scrap-barcode {
+  display: block;
+  color: var(--scrap-ink);
+}
+
+.scrap-dymo {
+  padding: 5px 10px 4px;
+  border-radius: 2px;
+  background: var(--scrap-blue);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 1px 0 rgb(0 0 40 / 0.45), 0 -1px 0 rgb(255 255 255 / 0.25);
+  box-shadow: 0 1px 2px rgb(var(--shadow-tint) / 0.3);
+}
+
+.scrap-decor,
+.scrap-sticker {
+  filter: drop-shadow(0 2px 2px rgb(var(--shadow-tint) / 0.22));
+}
+
+.scrap-decor svg,
+.scrap-sticker svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.scrap-sticker-ink {
+  mix-blend-mode: multiply;
+  opacity: 0.85;
+}
+
+.scrap-sticker-label {
+  display: block;
+  padding: 6px 8px;
+  background: #fff;
+  border-radius: 3px;
+  outline: 1px dashed rgb(0 29 217 / 0.45);
+  outline-offset: -3px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--scrap-blue);
+}
+
+.scrap-sticker-tape {
+  display: block;
+  width: 100%;
+}
+
+.scrap-stub {
+  width: 84px;
+  height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0 12px;
+  background: var(--scrap-blue-soft);
+  border-top: 2px dashed rgb(0 29 217 / 0.35);
+  box-shadow: 0 2px 4px rgb(var(--shadow-tint) / 0.14);
+  color: var(--scrap-blue);
+}
+
+.scrap-stub-year {
+  writing-mode: vertical-rl;
+  font-family: var(--font-serif);
+  font-size: 40px;
+  line-height: 1;
+}
+
+.scrap-stub-label {
+  font-family: var(--font-mono);
+  font-size: 7px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.scrap-tag {
+  width: 112px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 26px 12px 12px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 3px 6px rgb(var(--shadow-tint) / 0.18);
+}
+
+.scrap-tag::before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  border-radius: 50%;
+  background: var(--scrap-paper);
+  box-shadow: inset 0 1px 2px rgb(var(--shadow-tint) / 0.3);
+}
+
+.scrap-tag-chain {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 14px);
+  width: 14px;
+  margin-left: -7px;
+}
+
+.scrap-tag-no {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  line-height: 1;
+  color: var(--scrap-ink);
+}
+
+.scrap-tag-type {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: var(--scrap-blue);
+}
+
+/* Media spread */
+.scrap-polaroid {
+  margin: 0;
+  padding: 12px 12px 0;
+  background: #fff;
+  box-shadow: 0 3px 8px rgb(var(--shadow-tint) / 0.2), 0 1px 2px rgb(var(--shadow-tint) / 0.12);
+}
+
+.scrap-polaroid-media {
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: #e9ebf3;
+}
+
+.scrap-polaroid--portrait .scrap-polaroid-media {
+  aspect-ratio: 4 / 5;
+}
+
+.scrap-polaroid--small .scrap-polaroid-media {
+  aspect-ratio: 1;
+}
+
+.scrap-polaroid-media .book-media-video,
+.scrap-polaroid-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.scrap-polaroid-media .book-media-koi,
+.scrap-polaroid-media .book-media-scrub,
+.scrap-polaroid-media .book-media-frame {
+  border-radius: 0;
+  background: #fff;
+}
+
+.scrap-polaroid-media .book-media-standin {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-size: 26px;
+}
+
+.scrap-polaroid-caption {
+  padding: 12px 4px 14px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 19px;
+  line-height: 1.1;
+  color: var(--scrap-ink);
+}
+
+.scrap-polaroid--small .scrap-polaroid-caption {
+  font-size: 15px;
+  padding: 8px 2px 10px;
+}
+
+/* Title spread */
+.scrap-receipt {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 22px 20px 30px;
+  background: #fff;
+  box-shadow: 0 2px 5px rgb(var(--shadow-tint) / 0.14);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--scrap-ink);
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat,
+    conic-gradient(from -45deg at 50% 0, #000 90deg, #0000 0) bottom / 12px 7px repeat-x;
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat,
+    conic-gradient(from -45deg at 50% 0, #000 90deg, #0000 0) bottom / 12px 7px repeat-x;
+}
+
+.scrap-receipt-head {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.3px;
+  line-height: 1;
+  text-transform: none;
+  text-align: center;
+}
+
+.scrap-receipt-sub {
+  text-align: center;
+  font-size: 9px;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--scrap-ink) 60%, transparent);
+}
+
+.scrap-receipt-rule {
+  border-top: 1px dashed color-mix(in srgb, var(--scrap-ink) 40%, transparent);
+  margin: 4px 0;
+}
+
+.scrap-receipt-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.scrap-receipt-total {
+  font-weight: 700;
+  color: var(--scrap-blue);
+}
+
+.scrap-receipt .scrap-barcode {
+  margin: 10px auto 2px;
+}
+
+/* Contents spread */
+.scrap-index {
+  height: 548px;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 18px;
+  background: color-mix(in srgb, var(--color-primary) 88%, transparent);
+  box-shadow: 0 2px 6px rgb(var(--shadow-tint) / 0.18);
+  color: #fff;
+}
+
+.scrap-index-title {
+  margin-bottom: 10px;
+  font-family: var(--font-serif);
+  font-size: 30px;
+  line-height: 1;
+}
+
+.scrap-index-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.scrap-index-row {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 1px 0;
+  border: none;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.35;
+  text-align: left;
+  text-transform: uppercase;
+  color: #fff;
+  cursor: pointer;
+  transition: opacity 160ms var(--ease-smooth), transform 160ms var(--ease-smooth);
+}
+
+.scrap-index-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scrap-index-row.is-hover,
+.scrap-index-row:hover {
+  transform: translateX(4px);
+}
+
+.scrap-index-row.is-pressed,
+.scrap-index-row:active {
+  opacity: 0.6;
+}
+
+.scrap-index-row:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+
+.scrap-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 14px;
+  background: #fff;
+  box-shadow: 0 2px 5px rgb(var(--shadow-tint) / 0.16);
+}
+
+.scrap-card-small {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--scrap-ink) 55%, transparent);
+}
+
+.scrap-card-name {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 34px;
+  line-height: 1;
+  color: var(--scrap-blue);
+}
+
+/* Placed stickers */
+.scrap-sticker {
+  position: absolute;
+  transform-origin: center;
+}
+
+.scrap-sticker.is-selected {
+  outline: 1.5px dashed var(--scrap-blue);
+  outline-offset: 5px;
+  border-radius: 6px;
+}
+
+/* Chrome */
+.scrap-header {
+  position: absolute;
+  z-index: 3;
+  top: 62px;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+  text-align: center;
+}
+
+.scrap-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(24px, 2.4vw, 30px);
+  font-weight: 500;
+  letter-spacing: -0.5px;
+  color: var(--color-text);
+}
+
+.scrap-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-text-light);
+  transition: opacity 240ms var(--ease-smooth);
+}
+
+.scrap-toolbar {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+  pointer-events: auto;
+}
+
+.scrap-modes {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 28px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+}
+
+.scrap-modes-gap {
+  width: 14px;
+}
+
+.scrap-text-button {
+  min-height: 40px;
+  padding: 0 9px;
+  border: none;
+  background: none;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1;
+  color: var(--color-text-light);
+  cursor: pointer;
+  text-decoration: underline transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  transition: color 200ms var(--ease-smooth), text-decoration-color 200ms var(--ease-smooth), transform 200ms var(--ease-smooth);
+}
+
+.scrap-text-button:hover {
+  color: var(--color-text);
+}
+
+.scrap-text-button:active {
+  transform: scale(0.94);
+}
+
+.scrap-text-button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+.scrap-text-button[aria-pressed='true'] {
+  color: var(--color-text);
+  text-decoration-color: currentColor;
+}
+
+.scrap-text-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.scrap-tray {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 78px;
+  max-width: calc(100% - 32px);
+  display: flex;
+  gap: 6px;
+  padding: 6px 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  transform: translateX(-50%);
+  animation: scrap-tray-in 260ms var(--ease-smooth);
+}
+
+@keyframes scrap-tray-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}
+
+.scrap-tray-item {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+  transition: background 200ms var(--ease-smooth), transform 200ms var(--ease-smooth);
+}
+
+.scrap-tray-item:hover {
+  background: var(--color-surface);
+}
+
+.scrap-tray-item:active {
+  cursor: grabbing;
+  transform: scale(0.94);
+}
+
+.scrap-tray-item:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.scrap-tray-item > span {
+  display: block;
+  width: 100%;
+  pointer-events: none;
+}
+
+.scrap-tray-item svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.scrap-tray-item .scrap-sticker-label {
+  padding: 4px 2px;
+  font-size: 8px;
+}
+
+.scrap-ghost {
+  position: fixed;
+  z-index: 70;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 10px rgb(var(--shadow-tint) / 0.25));
+}
+
+.scrap-ghost svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+@media (max-width: 767px) {
+  .scrap-header {
+    top: 24px;
+  }
+
+  .scrap-modes {
+    bottom: 104px;
+  }
+
+  .scrap-text-button {
+    min-height: 44px;
+    padding: 0 6px;
+    font-size: 16px;
+  }
+
+  .scrap-modes-gap {
+    width: 4px;
+  }
+
+  .scrap-tray {
+    bottom: 152px;
+  }
+
+  .book-view--scrap .book-scene {
+    margin-top: -40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-view--scrap .book-scene,
+  .scrap-tray {
+    transition: none;
+    animation: none;
+  }
+}

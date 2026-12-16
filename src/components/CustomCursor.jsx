@@ -126,6 +126,15 @@ function CustomCursor() {
       if (!recheckId) recheckId = requestAnimationFrame(() => { recheckId = requestAnimationFrame(recheck) })
     }
 
+    // Surfaces that resolve their own hover targets (the 3D flip book) announce them, since e.target can't
+    const handleRetarget = (e) => {
+      if (e.detail instanceof Element) {
+        updateState(e.detail)
+        requestPaint()
+      }
+    }
+
+    window.addEventListener('cursor:retarget', handleRetarget)
     window.addEventListener('mousemove', handleMouseMove, { passive: true })
     document.documentElement.addEventListener('mouseleave', handleMouseLeave)
     window.addEventListener('click', scheduleRecheck, { passive: true })
@@ -135,6 +144,7 @@ function CustomCursor() {
     window.addEventListener('transitionend', scheduleRecheck, { passive: true })
 
     return () => {
+      window.removeEventListener('cursor:retarget', handleRetarget)
       window.removeEventListener('animationend', scheduleRecheck)
       window.removeEventListener('transitionend', scheduleRecheck)
       window.removeEventListener('mousemove', handleMouseMove)
