@@ -4,8 +4,70 @@ import TextScrub from './TextScrub'
 import Video from './Video'
 import { getVideo } from '../data/media'
 import { afterLoadIdle } from '../lib/afterLoad'
+import playgroundPosts from '../data/playground-posts.json'
 
 const SHADER_SOURCE = 'Playground-page/shader-experiment-one/Shader-experiment-one.mov'
+const POSTS_DIR = 'Playground-page/posts'
+
+const postItems = playgroundPosts.posts
+  .filter((post) => !post.hidden && post.card && post.hero)
+  .map((post) => {
+    const file = `${POSTS_DIR}/${post.id}.mp4`
+    return {
+      id: `post-${post.id}`,
+      title: post.title,
+      year: post.postedAt.slice(0, 4),
+      type: 'clip',
+      typeLabel: post.typeLabel,
+      video: getVideo(file, 'card', post),
+      modalVideo: getVideo(file, 'hero', post),
+      audio: Boolean(post.audio),
+      sourceUrl: `https://x.com/${playgroundPosts.username}/status/${post.id}`,
+      portrait: post.card.height / post.card.width > 0.9,
+    }
+  })
+
+// Every row adds up to the 12-column grid: upright clips take the narrow slot, landscape ones the wide
+function packRows(items) {
+  const rows = []
+  let i = 0
+  while (i < items.length) {
+    const [a, b, c] = items.slice(i, i + 3)
+    if (!b) {
+      rows.push({ ...a, size: 'full' })
+      i += 1
+    } else if (a.portrait && b.portrait && c) {
+      rows.push({ ...a, size: 'small' }, { ...b, size: 'small' }, { ...c, size: 'small' })
+      i += 3
+    } else if (a.portrait === b.portrait) {
+      rows.push({ ...a, size: 'wide' }, { ...b, size: 'wide' })
+      i += 2
+    } else {
+      rows.push({ ...a, size: a.portrait ? 'small' : 'large' }, { ...b, size: b.portrait ? 'small' : 'large' })
+      i += 2
+    }
+  }
+  return rows
+}
+
+function SoundIcon({ on }) {
+  return (
+    <svg className={`play-sound-icon${on ? ' is-on' : ''}`} width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M2.5 6h2.2L8 3.2v9.6L4.7 10H2.5z" fill="currentColor" />
+      <path className="play-sound-icon-wave" d="M10.4 5.6a3.4 3.4 0 0 1 0 4.8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      <path className="play-sound-icon-wave play-sound-icon-wave--outer" d="M12.3 3.8a6 6 0 0 1 0 8.4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      <path className="play-sound-icon-slash" d="M10.5 5.5l4 5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function ArrowOutIcon() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+      <path d="M3.5 8.5l5-5M4.5 3.5h4v4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
 
 // Embedded apps fall apart at phone widths (and iOS sizes iframes inconsistently),
 // so narrow cards render the iframe at this width and scale it down as a thumbnail.
@@ -55,8 +117,8 @@ function IframePreview({ src, title }) {
 }
 
 function Play() {
-  const playItems = useMemo(
-    () => [
+  const playItems = useMemo(() => {
+    const [pinned, ...rest] = [
       {
         id: 'listening-room',
         title: 'Listening Room',
@@ -104,10 +166,13 @@ function Play() {
         typeLabel: 'Animation',
         previewNote: 'ASCII fish',
       },
-    ],
-    []
-  )
+    ]
+    return [pinned, ...packRows(postItems), ...rest]
+  }, [])
   const [activeItem, setActiveItem] = useState(null)
+  const [soundOn, setSoundOn] = useState(false)
+
+  useEffect(() => setSoundOn(false), [activeItem])
 
   const openHrefInNewTab = (url) => {
     const a = document.createElement('a')
@@ -166,6 +231,12 @@ function Play() {
             <Video media={item.video} />
           </div>
         )
+      case 'clip':
+        return (
+          <div className="play-card-video">
+            <Video media={item.video} preload="none" />
+          </div>
+        )
       case 'image':
         return <img src={item.previewSrc} alt={item.title} />
       case 'video':
@@ -211,6 +282,17 @@ function Play() {
         return (
           <div className="play-modal-shader">
             <Video media={item.modalVideo} preload="auto" className="play-modal-video" />
+          </div>
+        )
+      case 'clip':
+        return (
+          <div className="play-modal-shader">
+            <Video
+              media={item.modalVideo}
+              preload="auto"
+              muted={!soundOn}
+              className="play-modal-video play-modal-video--clip"
+            />
           </div>
         )
       case 'image':
@@ -297,7 +379,31 @@ function Play() {
                     {activeItem.typeLabel && <><span className="play-modal-title-dot">·</span>{activeItem.typeLabel}</>}
                   </span>
                 </div>
-              
+                {activeItem.audio && (
+                  <button
+                    type="button"
+                    className="play-modal-try-link"
+                    onClick={() => setSoundOn((on) => !on)}
+                    aria-pressed={soundOn}
+                    data-hoverable
+                  >
+                    <SoundIcon on={soundOn} />
+                    {soundOn ? 'Sound on' : 'Sound off'}
+                  </button>
+                )}
+                {activeItem.sourceUrl && (
+                  <a
+                    className="play-modal-try-link"
+                    href={activeItem.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-cursor-link-out=""
+                    data-hoverable
+                  >
+                    View original
+                    <ArrowOutIcon />
+                  </a>
+                )}
               </div>
               <div className="play-modal-content">{renderModalContent(activeItem)}</div>
             </div>

@@ -21,11 +21,13 @@ const skipAv1 = () => {
  * playing: undefined → autoplay while in view (IntersectionObserver)
  *          boolean   → controlled by the caller (e.g. hover previews)
  * preload: 'none' until the caller (or visibility) says the clip is wanted
+ * muted:   autoplay needs it; flip to false from a user gesture to hear the clip
  */
 const Video = forwardRef(function Video({
   media,
   playing,
   preload = 'metadata',
+  muted = true,
   className,
   style,
   onPlaying,
@@ -37,6 +39,7 @@ const Video = forwardRef(function Video({
   const [skip, setSkip] = useState(0)
   const loadedKey = useRef('')
   const dropping = useRef(false)
+  const mutedRef = useRef(muted)
   const mediaKey = media?.sources?.map((source) => source.src).join('|') ?? ''
 
   useEffect(() => {
@@ -67,7 +70,7 @@ const Video = forwardRef(function Video({
 
     const sync = () => {
       if (want) {
-        video.muted = true
+        video.muted = mutedRef.current
         video.preload = 'auto'
         if (video.paused) video.play().catch(() => {})
       } else if (!video.paused) {
@@ -111,6 +114,14 @@ const Video = forwardRef(function Video({
     }
   }, [controlled, playing, sourceKey, sources.length])
 
+  useEffect(() => {
+    mutedRef.current = muted
+    const video = ref.current
+    if (!video) return
+    video.muted = muted
+    if (!muted && video.paused) video.play().catch(() => {})
+  }, [muted])
+
   if (!media) return null
 
   return (
@@ -121,7 +132,7 @@ const Video = forwardRef(function Video({
       width={media.width}
       height={media.height}
       preload={preload}
-      muted
+      muted={muted}
       loop
       playsInline
       disablePictureInPicture

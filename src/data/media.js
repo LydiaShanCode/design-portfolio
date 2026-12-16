@@ -18,9 +18,9 @@ const stripExtension = (file) => file.replace(/\.[^.]+$/, '')
 /**
  * @param {string} file  source path relative to src/assets, e.g. 'projects/x/Final.MP4'
  * @param {'card'|'hero'} variant
+ * @param {object} [entry]  dimensions for sources outside media-manifest.json (e.g. playground-posts.json)
  */
-export function getVideo(file, variant = 'hero') {
-  const entry = manifest[file]
+export function getVideo(file, variant = 'hero', entry = manifest[file]) {
   const dims = entry?.[variant]
   if (!dims) return null
 

@@ -1079,12 +1079,56 @@ body {
   color: rgba(0, 0, 0, 0.5);
   white-space: nowrap;
   text-decoration: none;
-  transition: background 200ms ease, color 200ms ease;
+  cursor: pointer;
+  transition: background 200ms var(--ease-smooth), color 200ms var(--ease-smooth), transform 200ms var(--ease-smooth);
 }
 
 .play-modal-try-link:hover {
   background: rgba(200, 200, 200, 0.5);
   color: rgba(0, 0, 0, 0.7);
+}
+
+.play-modal-try-link:active {
+  transform: scale(0.97);
+}
+
+.play-modal-try-link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.play-modal-try-link[aria-pressed='true'] {
+  color: rgba(0, 0, 0, 0.75);
+}
+
+.play-sound-icon-wave,
+.play-sound-icon-slash {
+  transition: opacity 220ms var(--ease-smooth), transform 220ms var(--ease-smooth), stroke-dashoffset 220ms var(--ease-smooth);
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+.play-sound-icon-wave {
+  opacity: 0;
+  transform: scaleX(0.4);
+}
+
+.play-sound-icon-slash {
+  stroke-dasharray: 7;
+  stroke-dashoffset: 0;
+}
+
+.play-sound-icon.is-on .play-sound-icon-wave {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.play-sound-icon.is-on .play-sound-icon-wave--outer {
+  transition-delay: 40ms;
+}
+
+.play-sound-icon.is-on .play-sound-icon-slash {
+  stroke-dashoffset: 7;
 }
 
 .play-modal-content {
@@ -1238,6 +1282,14 @@ body {
   max-height: 60vh;
   border-radius: var(--radius-lg);
   object-fit: cover;
+}
+
+/* Clips come in every shape, so they size to their own ratio instead of cropping to the modal */
+.play-modal-video--clip {
+  width: auto;
+  max-width: 100%;
+  max-height: 68vh;
+  object-fit: contain;
 }
 
 
