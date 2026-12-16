@@ -1,0 +1,61 @@
+name: Sync Playground posts
+
+# Pulls new video posts into the Playground and commits them; the push to main redeploys the site.
+# Needs an X API bearer token in the repository secret X_BEARER_TOKEN.
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-playground-posts
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    env:
+      X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+    steps:
+      - name: Check for token
+        id: token
+        run: |
+          if [ -z "$X_BEARER_TOKEN" ]; then
+            echo "::notice::X_BEARER_TOKEN is not set, so there is nothing to sync."
+            echo "missing=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.token.outputs.missing != 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.token.outputs.missing != 'true'
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install ffmpeg
+        if: steps.token.outputs.missing != 'true'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - run: npm ci
+        if: steps.token.outputs.missing != 'true'
+
+      - run: npm run posts:sync
+        if: steps.token.outputs.missing != 'true'
+
+      - name: Commit new posts
+        if: steps.token.outputs.missing != 'true'
+        run: |
+          git add src/data/playground-posts.json src/assets/Playground-page/posts
+          if git diff --cached --quiet; then
+            echo "Nothing new."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add new posts to the Playground"
+          git push
