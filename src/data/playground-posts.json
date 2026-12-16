@@ -7,6 +7,7 @@
       "id": "2133068904939573714",
       "title": "Personal Gallery",
       "typeLabel": "Website",
+      "blurb": "A gallery of my own curation: photos from walks, saved references, things worth keeping. Oddly close to keeping a sketchbook.",
       "postedAt": "2026-12-16T05:17:12.000Z",
       "card": {
         "width": 720,
@@ -21,6 +22,7 @@
       "id": "2132491288096416193",
       "title": "First CAD Model",
       "typeLabel": "3D",
+      "blurb": "My first go at CAD, modeled from scratch and measured down to the millimetre.",
       "postedAt": "2026-12-14T15:01:57.000Z",
       "card": {
         "width": 720,
@@ -35,6 +37,7 @@
       "id": "2131250210508788103",
       "title": "Live Audiovisual",
       "typeLabel": "Audio Visual",
+      "blurb": "Visuals that answer the music as it plays.",
       "postedAt": "2026-12-11T04:50:21.000Z",
       "audio": true,
       "card": {
@@ -50,6 +53,7 @@
       "id": "2129651780870885416",
       "title": "Headphone Cap Prints",
       "typeLabel": "3D Print",
+      "blurb": "Printable caps sized for my ATH-M20x headphones, with the files shared for anyone who wants a pair.",
       "postedAt": "2026-12-06T18:58:46.000Z",
       "card": {
         "width": 720,
@@ -65,6 +69,7 @@
       "id": "2129459124064624925",
       "title": "Printed Caps",
       "typeLabel": "3D Print",
+      "blurb": "The caps, printed and on. I actually love how they turned out.",
       "postedAt": "2026-12-06T06:13:13.000Z",
       "audio": true,
       "card": {
@@ -80,6 +85,7 @@
       "id": "2128262266415988990",
       "title": "Headphone Accessories",
       "typeLabel": "3D",
+      "blurb": "Designing little accessories for my headphones, before I owned a printer.",
       "postedAt": "2026-12-02T22:57:20.000Z",
       "card": {
         "width": 720,
@@ -95,6 +101,7 @@
       "id": "2126459872388739091",
       "title": "Virtual Try-On",
       "typeLabel": "Prototype",
+      "blurb": "A virtual try-on tool, built in five hours so I could see the outfit before spending anything.",
       "postedAt": "2026-11-27T23:35:15.000Z",
       "card": {
         "width": 720,
@@ -110,6 +117,7 @@
       "id": "2126056359548563511",
       "title": "Texture Camera",
       "typeLabel": "Prototype",
+      "blurb": "A little camera that collects textures from wherever you are.",
       "postedAt": "2026-11-26T20:51:50.000Z",
       "audio": true,
       "card": {
@@ -132,6 +140,7 @@
       "id": "2122904509324407201",
       "title": "Simulation Input",
       "typeLabel": "Interaction",
+      "blurb": "How this style of input could feel in agent-based simulations for market research.",
       "postedAt": "2026-11-18T04:07:31.000Z",
       "card": {
         "width": 720,
@@ -147,6 +156,7 @@
       "id": "2122206848732590147",
       "title": "Network Graphs",
       "typeLabel": "Data Viz",
+      "blurb": "Some fun with force-directed network graphs.",
       "postedAt": "2026-11-16T05:55:16.000Z",
       "audio": true,
       "card": {
@@ -162,6 +172,7 @@
       "id": "2119152874550612298",
       "title": "Bookmark Map",
       "typeLabel": "Data Viz",
+      "blurb": "An old attempt at mapping every bookmark I have saved, found again while cleaning up files.",
       "postedAt": "2026-11-07T19:39:51.000Z",
       "card": {
         "width": 720,
@@ -177,6 +188,7 @@
       "id": "2118164405007638961",
       "title": "Tiny DAW",
       "typeLabel": "Audio Tool",
+      "blurb": "A small DAW for tuning interface sounds by ear.",
       "postedAt": "2026-11-05T02:12:02.000Z",
       "audio": true,
       "card": {
@@ -192,6 +204,7 @@
       "id": "2117992997648499175",
       "title": "Sound on the Web",
       "typeLabel": "Sound Design",
+      "blurb": "How much sound shapes a website. A riff on 222's site rather than a copy.",
       "postedAt": "2026-11-04T14:50:55.000Z",
       "audio": true,
       "card": {
@@ -208,6 +221,7 @@
       "id": "2117679979966402616",
       "title": "A Bit of Motion",
       "typeLabel": "Animation",
+      "blurb": "A bit of motion goes a long way.",
       "postedAt": "2026-11-03T18:07:06.000Z",
       "card": {
         "width": 720,
@@ -223,6 +237,7 @@
       "id": "2117116754803515459",
       "title": "Folder Animations",
       "typeLabel": "Animation",
+      "blurb": "Folder animations for a design hub.",
       "postedAt": "2026-11-02T04:49:03.000Z",
       "audio": true,
       "card": {
@@ -243,6 +258,7 @@
       "id": "2063829521703301540",
       "title": "Moving Sale",
       "typeLabel": "Website",
+      "blurb": "Moving out, so I made a little site to auction off my things.",
       "postedAt": "2026-06-08T03:44:36.000Z",
       "audio": true,
       "card": {
@@ -258,6 +274,7 @@
       "id": "2043523530281623799",
       "title": "Flower Cat",
       "typeLabel": "Interactive",
+      "blurb": "A little cat in the rain. Keep her dry and flowers grow. Sound on.",
       "postedAt": "2026-04-13T02:55:51.000Z",
       "audio": true,
       "card": {
@@ -279,6 +296,7 @@
       "id": "2039231418778169824",
       "title": "Hover Drawings",
       "typeLabel": "Interaction",
+      "blurb": "My drawings, appearing wherever you hover.",
       "postedAt": "2026-04-01T06:40:31.000Z",
       "card": {
         "width": 720,
@@ -295,6 +313,7 @@
       "id": "2038802627962470439",
       "title": "Swipe Motion",
       "typeLabel": "Interaction",
+      "blurb": "Tuning a swipe until the motion finally felt right.",
       "postedAt": "2026-03-31T02:16:40.000Z",
       "card": {
         "width": 664,
@@ -311,6 +330,7 @@
       "id": "2038091459232944228",
       "title": "Make-a-thon Countdown",
       "typeLabel": "Website",
+      "blurb": "A live countdown for the Figma Make-a-thon.",
       "postedAt": "2026-03-29T03:10:44.000Z",
       "card": {
         "width": 720,
@@ -326,6 +346,7 @@
       "id": "2036689134664741264",
       "title": "Stacked Cards",
       "typeLabel": "Animation",
+      "blurb": "A stacked card animation in Framer Motion.",
       "postedAt": "2026-03-25T06:18:24.000Z",
       "card": {
         "width": 720,
@@ -347,6 +368,7 @@
       "id": "2028883478872227968",
       "title": "Sonification",
       "typeLabel": "Sound Design",
+      "blurb": "Turning data into sound, then refining it until it sounds musical.",
       "postedAt": "2026-03-03T17:21:30.000Z",
       "audio": true,
       "card": {
@@ -367,6 +389,7 @@
       "id": "2028337885804363794",
       "title": "Shader Generator",
       "typeLabel": "Tool",
+      "blurb": "A little generator for shaders.",
       "postedAt": "2026-03-02T05:13:31.000Z",
       "card": {
         "width": 720,

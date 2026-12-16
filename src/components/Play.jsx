@@ -1,31 +1,18 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import KoiFish from './KoiFish'
 import TextScrub from './TextScrub'
 import Video from './Video'
-import { getVideo } from '../data/media'
-import { afterLoadIdle } from '../lib/afterLoad'
-import playgroundPosts from '../data/playground-posts.json'
+import IframePreview from './IframePreview'
+import { ArrowOutIcon, SoundIcon } from './PlayIcons'
+import { useDesignVersion } from './design-versions/DesignVersionProvider'
+import { pinnedItem, postItems, restItems } from '../data/playItems'
 
-const SHADER_SOURCE = 'Playground-page/shader-experiment-one/Shader-experiment-one.mov'
-const POSTS_DIR = 'Playground-page/posts'
+const PlayBook = lazy(() => import('./PlayBook'))
 
-const postItems = playgroundPosts.posts
-  .filter((post) => !post.hidden && post.card && post.hero)
-  .map((post) => {
-    const file = `${POSTS_DIR}/${post.id}.mp4`
-    return {
-      id: `post-${post.id}`,
-      title: post.title,
-      year: post.postedAt.slice(0, 4),
-      type: 'clip',
-      typeLabel: post.typeLabel,
-      video: getVideo(file, 'card', post),
-      modalVideo: getVideo(file, 'hero', post),
-      audio: Boolean(post.audio),
-      sourceUrl: `https://x.com/${playgroundPosts.username}/status/${post.id}`,
-      portrait: post.card.height / post.card.width > 0.9,
-    }
-  })
+const PLAY_VERSIONS = [
+  { key: 'v1', label: 'Grid', note: 'Bento grid of cards; clips open in a modal' },
+  { key: 'v2', label: 'Flip book', note: 'Every experiment is a spread in a 3D book you page through' },
+]
 
 // Every row adds up to the 12-column grid: upright clips take the narrow slot, landscape ones the wide
 function packRows(items) {
@@ -50,125 +37,8 @@ function packRows(items) {
   return rows
 }
 
-function SoundIcon({ on }) {
-  return (
-    <svg className={`play-sound-icon${on ? ' is-on' : ''}`} width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path d="M2.5 6h2.2L8 3.2v9.6L4.7 10H2.5z" fill="currentColor" />
-      <path className="play-sound-icon-wave" d="M10.4 5.6a3.4 3.4 0 0 1 0 4.8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-      <path className="play-sound-icon-wave play-sound-icon-wave--outer" d="M12.3 3.8a6 6 0 0 1 0 8.4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-      <path className="play-sound-icon-slash" d="M10.5 5.5l4 5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-function ArrowOutIcon() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-      <path d="M3.5 8.5l5-5M4.5 3.5h4v4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
-// Embedded apps fall apart at phone widths (and iOS sizes iframes inconsistently),
-// so narrow cards render the iframe at this width and scale it down as a thumbnail.
-const IFRAME_MIN_WIDTH = 720
-
-function IframePreview({ src, title }) {
-  const wrapRef = useRef(null)
-  const [frame, setFrame] = useState(null)
-  // Third-party apps (audio, WebGL runtimes) would otherwise compete with the page's own first paint
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => afterLoadIdle(() => setMounted(true)), [])
-
-  useEffect(() => {
-    const el = wrapRef.current
-    if (!el) return
-    const observer = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect
-      if (!width || width >= IFRAME_MIN_WIDTH) {
-        setFrame(null)
-        return
-      }
-      const scale = width / IFRAME_MIN_WIDTH
-      setFrame({ scale, height: height / scale })
-    })
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
-
-  return (
-    <div ref={wrapRef} className="play-card-iframe">
-      {mounted && (
-        <iframe
-          src={src}
-          title={title}
-          loading="lazy"
-          sandbox="allow-scripts allow-same-origin"
-          style={frame ? {
-            width: IFRAME_MIN_WIDTH,
-            height: frame.height,
-            transform: `scale(${frame.scale})`,
-          } : undefined}
-        />
-      )}
-    </div>
-  )
-}
-
-function Play() {
-  const playItems = useMemo(() => {
-    const [pinned, ...rest] = [
-      {
-        id: 'listening-room',
-        title: 'Listening Room',
-        year: '2026',
-        type: 'iframe',
-        size: 'full',
-        typeLabel: 'Three.js Experiment',
-        href: 'https://chute-tint-71818613.figma.site/',
-      },
-      {
-        id: 'dj-simulator',
-        title: 'DJ Simulator',
-        year: '2026',
-        type: 'iframe',
-        size: 'large',
-        typeLabel: 'Interactive',
-        href: 'https://djae.vercel.app/',
-      },
-      {
-        id: 'shader-experiment',
-        title: 'Shader Experiment One',
-        year: '2026',
-        type: 'shader-experiment',
-        size: 'small',
-        typeLabel: 'Shader',
-        href: 'https://shush-manage-12467479.figma.site/',
-        video: getVideo(SHADER_SOURCE, 'card'),
-        modalVideo: getVideo(SHADER_SOURCE, 'hero'),
-      },
-      {
-        id: 'text-scrub',
-        title: 'Text Scrub Animation',
-        year: '2025',
-        type: 'text-scrub',
-        size: 'wide',
-        typeLabel: 'Interaction',
-        previewNote: 'Hover reveal',
-      },
-      {
-        id: 'koi',
-        title: 'Koi Fish',
-        year: '2025',
-        type: 'koi',
-        size: 'tall',
-        typeLabel: 'Animation',
-        previewNote: 'ASCII fish',
-      },
-    ]
-    return [pinned, ...packRows(postItems), ...rest]
-  }, [])
+function PlayGrid() {
+  const playItems = useMemo(() => [pinnedItem, ...packRows(postItems), ...restItems], [])
   const [activeItem, setActiveItem] = useState(null)
   const [soundOn, setSoundOn] = useState(false)
 
@@ -337,7 +207,7 @@ function Play() {
     <section id="play" className="play-section">
       <div className="play-inner">
         <div className="play-grid">
-          {playItems.map((item, index) => (
+          {playItems.map((item) => (
             <button
               key={item.id}
               type="button"
@@ -411,6 +281,16 @@ function Play() {
         </div>
       )}
     </section>
+  )
+}
+
+function Play() {
+  const version = useDesignVersion('playground-layout', PLAY_VERSIONS, { label: 'Playground' })
+  if (version !== 'v2') return <PlayGrid />
+  return (
+    <Suspense fallback={null}>
+      <PlayBook />
+    </Suspense>
   )
 }
 
