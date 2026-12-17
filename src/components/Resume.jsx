@@ -127,6 +127,14 @@ function Resume() {
           ))}
         </Section>
 
+        <Section title="Certifications">
+          {certifications.map((cert) => (
+            <article key={cert.name} className="resume-entry resume-entry--compact">
+              <EntryHead name={cert.name} detail={cert.issuer} start={cert.date} />
+            </article>
+          ))}
+        </Section>
+
         <Section title="Tools & Skills">
           <dl className="resume-skills">
             {skills.map((group) => (
@@ -136,14 +144,6 @@ function Resume() {
               </div>
             ))}
           </dl>
-        </Section>
-
-        <Section title="Certifications">
-          {certifications.map((cert) => (
-            <article key={cert.name} className="resume-entry resume-entry--compact">
-              <EntryHead name={cert.name} detail={cert.issuer} start={cert.date} />
-            </article>
-          ))}
         </Section>
 
         <ul className="resume-contact">
