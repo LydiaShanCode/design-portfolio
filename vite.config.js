@@ -4,6 +4,7 @@ import { imagetools } from 'vite-imagetools'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { designDefaultsApi } from './scripts/vite-design-defaults.mjs'
+import { blogSharePages } from './scripts/vite-blog-share-pages.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -62,6 +63,7 @@ export default defineConfig(({ command }) => ({
     react(),
     preloadFonts(),
     designDefaultsApi(),
+    blogSharePages(),
   ],
   assetsInclude: ['**/*.MP4', '**/*.MOV', '**/*.mov', '**/*.PNG', '**/*.HEIC', '**/*.heic'],
   resolve: {
