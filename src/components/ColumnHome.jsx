@@ -15,6 +15,7 @@ const DRUM_PERSPECTIVE = 1400
 
 const LINKS = [
   { label: 'Play', to: '/play' },
+  { label: 'Blog', to: '/blog' },
   { label: 'About', to: '/about' },
   { label: 'CV', to: '/resume' },
 ]

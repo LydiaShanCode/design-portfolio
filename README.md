@@ -66,6 +66,23 @@ Example entry:
 }
 ```
 
+## Adding a Blog Post
+
+Create `src/assets/blog/<slug>/post.md` with its images alongside it. The folder name becomes the URL (`/blog/<slug>`).
+
+```md
+---
+title: The system is the craft
+date: "2026-12-23"
+description: Shown on the blog page and in link previews.
+cover: ./cover.jpg
+coverAlt: What the cover shows
+xUrl: https://x.com/... # optional, adds a "View on X" button
+---
+
+Post text in markdown. Images: ![Alt text](./image.jpg)
+```
+
 ## Project Structure
 
 ```
