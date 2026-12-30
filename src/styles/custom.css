@@ -4737,6 +4737,381 @@ button.work-card {
   align-self: flex-start;
 }
 
+/* ── Blog ── */
+.blog-page {
+  position: relative;
+  min-height: 100vh;
+  padding: 136px 20px 120px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  letter-spacing: -0.1px;
+  color: var(--color-text-main);
+}
+
+.blog-column {
+  width: min(540px, 100%);
+  margin: 0 auto;
+}
+
+.blog-index-title,
+.blog-post-title {
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  margin: 0;
+}
+
+.blog-index-title {
+  color: var(--color-text-subdued);
+  margin-bottom: 20px;
+}
+
+.blog-list {
+  margin: 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--color-hairline);
+  list-style: none;
+}
+
+.blog-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 6px 0;
+  transition: color 200ms var(--ease-smooth);
+}
+
+.blog-row:hover {
+  color: var(--color-primary);
+}
+
+.blog-row:active {
+  opacity: 0.6;
+}
+
+.blog-date {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-subdued);
+}
+
+.blog-post-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 32px;
+}
+
+.blog-prose > * {
+  margin: 0 0 16px;
+}
+
+.blog-prose > :last-child {
+  margin-bottom: 0;
+}
+
+.blog-prose h2,
+.blog-prose h3 {
+  font-family: var(--font-sans);
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.blog-prose h2 {
+  margin: 48px 0 28px;
+  overflow: hidden;
+}
+
+/* The negative margin gives the line zero width, so it follows the last word when a heading wraps */
+.blog-prose h2::after {
+  content: '';
+  display: inline-block;
+  width: 100%;
+  height: 1px;
+  margin: 0 -100% 0 16px;
+  vertical-align: middle;
+  background: var(--color-hairline);
+}
+
+.blog-prose h3 {
+  margin: 28px 0 8px;
+}
+
+.blog-prose ul,
+.blog-prose ol {
+  padding-left: 24px;
+}
+
+.blog-prose ul {
+  list-style: disc;
+}
+
+.blog-prose ol {
+  list-style: decimal;
+}
+
+.blog-prose li + li {
+  margin-top: 6px;
+}
+
+.blog-prose li::marker {
+  color: var(--color-text-subdued);
+}
+
+.blog-prose blockquote {
+  padding-left: 20px;
+  border-left: 1px solid var(--color-hairline);
+  color: var(--color-text-subdued);
+}
+
+.blog-prose blockquote p + p {
+  margin-top: 8px;
+}
+
+.blog-prose hr {
+  width: 64px;
+  margin: 40px auto;
+  border: 0;
+  border-top: 1px solid var(--color-hairline);
+}
+
+.blog-prose code {
+  padding: 2px 5px;
+  border-radius: var(--radius-xs);
+  background: var(--color-surface-code);
+  font-family: var(--font-mono);
+  font-size: 0.87em;
+}
+
+.blog-prose pre {
+  overflow-x: auto;
+  padding: 16px 20px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-code);
+}
+
+.blog-prose pre code {
+  padding: 0;
+  background: none;
+}
+
+.blog-link {
+  color: var(--color-primary);
+  transition: opacity 200ms var(--ease-smooth);
+}
+
+.blog-link:hover {
+  opacity: 0.6;
+}
+
+.blog-link:active {
+  opacity: 0.4;
+}
+
+.blog-prose .blog-figure {
+  margin: 28px 0;
+}
+
+.blog-prose .blog-figure:first-child {
+  margin-top: 0;
+}
+
+.blog-figure-zoom {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  cursor: zoom-in;
+}
+
+.blog-figure-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.blog-caption {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-text-subdued);
+}
+
+.blog-x-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  margin-top: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-full);
+  font-size: 13px;
+  transition: background-color 200ms var(--ease-smooth), color 200ms var(--ease-smooth);
+}
+
+.blog-x-button:hover {
+  background: color-mix(in srgb, var(--color-primary) 6%, transparent);
+  color: var(--color-primary);
+}
+
+.blog-x-button:active {
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+}
+
+/* Article ticker: spans the article so the sticky rail lets go before the footer */
+.article-ticker {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  /* Lines up with the nav's left edge */
+  left: max(24px, calc((100vw - 1280px) / 2 + 32px));
+}
+
+.article-ticker-rail {
+  /* Long articles pack their ticks closer instead of outgrowing the screen */
+  --pitch: min(10px, calc(64vh / var(--count)));
+  position: sticky;
+  top: calc(50vh - var(--pitch) * var(--count) / 2);
+  width: 56px;
+}
+
+.article-tick {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--pitch);
+  cursor: pointer;
+}
+
+.article-tick::before {
+  content: '';
+  width: 48px;
+  height: 2px;
+  background: var(--color-text-main);
+  opacity: 0.18;
+  transform: scaleX(var(--scale));
+  transform-origin: left;
+  transition: transform 250ms var(--ease-dramatic), opacity 200ms var(--ease-smooth), background-color 200ms var(--ease-smooth);
+}
+
+.article-tick.is-heading::before {
+  opacity: 0.4;
+}
+
+.article-tick.is-peeked::before {
+  opacity: 1;
+}
+
+.article-tick.is-active::before {
+  background: var(--color-primary);
+  opacity: 1;
+}
+
+.article-peek {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 8px);
+  width: 260px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-postcard);
+  font-size: 13px;
+  line-height: 1.5;
+  pointer-events: none;
+  translate: 0 calc((var(--index) + 0.5) * var(--pitch) - 50%);
+  transition: translate 250ms var(--ease-dramatic);
+}
+
+.article-peek-title {
+  overflow: hidden;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.article-peek-text {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 4px;
+  color: var(--color-text-subdued);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.article-peek-img {
+  width: 100%;
+  height: 120px;
+  margin-top: 10px;
+  border-radius: var(--radius-xs);
+  object-fit: cover;
+  object-position: top;
+}
+
+@media (max-width: 767px) {
+  .blog-page {
+    padding: 72px 20px 80px;
+  }
+
+  .blog-row {
+    padding: 10px 0;
+  }
+
+  .blog-x-button {
+    min-height: 44px;
+    padding: 0 18px;
+  }
+
+  /* No side margin on phones, so the ticks lie along the top as a progress strip */
+  .article-ticker {
+    left: 0;
+    right: 0;
+    pointer-events: none;
+  }
+
+  .article-ticker-rail {
+    top: 0;
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    height: 44px;
+    padding: 12px 20px 0;
+    background: linear-gradient(to bottom, var(--color-page) 55%, transparent);
+  }
+
+  .article-tick {
+    align-items: flex-start;
+    width: 2px;
+    height: 100%;
+  }
+
+  .article-tick::before {
+    width: 2px;
+    height: 20px;
+    transform: scaleY(var(--scale));
+    transform-origin: top;
+  }
+
+  .article-peek {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .article-tick::before,
+  .article-peek {
+    transition: none;
+  }
+}
+
 /* ── Activity Log TextScrub overrides ── */
 .activity-log-text-scrub .text-scrub-container {
   padding: 0;

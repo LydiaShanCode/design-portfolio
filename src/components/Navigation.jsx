@@ -13,11 +13,12 @@ function Navigation() {
   const menuItems = [
     { name: 'Work', href: '/#work', isHash: true },
     { name: 'Play', href: '/play', isHash: false },
+    { name: 'Blog', href: '/blog', isHash: false },
     { name: 'About', href: '/about', isHash: false },
     { name: 'CV', href: '/resume', isHash: false },
   ]
-  const leftItems = menuItems.slice(0, 2)
-  const rightItems = menuItems.slice(2)
+  const leftItems = menuItems.slice(0, 3)
+  const rightItems = menuItems.slice(3)
 
   const lastScrollY = useRef(0)
   const scrollTimer = useRef(null)
@@ -90,7 +91,7 @@ function Navigation() {
     if (item.isHash && item.name === 'Work') {
       return workInView
     }
-    return location.pathname === item.href
+    return location.pathname === item.href || location.pathname.startsWith(`${item.href}/`)
   }
 
   const renderTabLabel = (item) => {
@@ -276,7 +277,7 @@ function Navigation() {
 
       {/* Mobile bottom nav bar */}
       <div className="intro-nav-bottom fixed bottom-5 left-0 right-0 z-50 flex justify-center px-3 md:hidden">
-        <div className="inline-flex items-center gap-5 min-[400px]:gap-7 min-[480px]:gap-8 rounded-full border border-white/30 bg-white/60 px-6 min-[400px]:px-8 min-[480px]:px-10 py-4 min-[480px]:py-5 shadow-lg backdrop-blur-xl">
+        <div className="inline-flex items-center gap-3.5 min-[360px]:gap-5 min-[440px]:gap-7 min-[480px]:gap-8 rounded-full border border-white/30 bg-white/60 px-5 min-[360px]:px-6 min-[440px]:px-8 min-[480px]:px-10 py-4 min-[480px]:py-5 shadow-lg backdrop-blur-xl">
           {leftItems.map((item) =>
             item.isHash ? (
               <button

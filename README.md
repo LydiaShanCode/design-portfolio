@@ -66,6 +66,16 @@ Example entry:
 }
 ```
 
+## Adding a Blog Post
+
+```bash
+npm run blog:new "Your post title"
+```
+
+This copies `src/assets/blog/_post-template.md` to `src/assets/blog/<slug>/post.md` with the title and today's date filled in. The folder name becomes the URL (`/blog/<slug>`). Put images in the same folder.
+
+The blog list, article ticker, image sizing and link preview all come from that one file. The template shows every element the layout styles.
+
 ## Project Structure
 
 ```

@@ -20,6 +20,8 @@ const Play = lazy(() => import('./components/Play'))
 const Resume = lazy(() => import('./components/Resume'))
 const ProjectPage = lazy(() => import('./components/ProjectPage'))
 const About = lazy(() => import('./components/About'))
+const Blog = lazy(() => import('./components/Blog'))
+const BlogPost = lazy(() => import('./components/BlogPost'))
 const DevTools = import.meta.env.DEV ? lazy(() => import('./components/DevTools')) : null
 
 function Home() {
@@ -95,6 +97,8 @@ function App() {
               <Route path="/" element={<Home />} />
               <Route path="/play" element={<Play />} />
               <Route path="/project/:slug" element={<ProjectPage />} />
+              <Route path="/blog" element={<Blog />} />
+              <Route path="/blog/:slug" element={<BlogPost />} />
               <Route path="/about" element={<About />} />
               <Route path="/resume" element={<Resume />} />
             </Routes>
