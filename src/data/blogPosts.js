@@ -23,7 +23,13 @@ const blogPosts = Object.entries(markdown)
   .map(([file, raw]) => {
     const slug = file.split('/').at(-2)
     const { data, content } = parseFrontmatter(raw)
-    return { ...data, slug, content: content.trim(), dateLabel: formatDate(data.date), cover: resolveBlogImage(slug, data.cover) }
+    return {
+      ...data,
+      slug,
+      content: content.replace(/<!--[\s\S]*?-->/g, '').trim(),
+      dateLabel: formatDate(data.date),
+      cover: data.cover && resolveBlogImage(slug, data.cover),
+    }
   })
   .sort((a, b) => b.date.localeCompare(a.date))
 

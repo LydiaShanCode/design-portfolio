@@ -68,9 +68,9 @@ export function blogSharePages() {
           type: 'article',
           title: data.title,
           description: data.description,
-          image: `${SITE}/blog/${slug}/og.jpg`,
-          imageAlt: data.coverAlt,
+          ...(data.cover && { image: `${SITE}/blog/${slug}/og.jpg`, imageAlt: data.coverAlt ?? data.title }),
         })
+        if (!data.cover) continue
         await sharp(path.join(POSTS, slug, data.cover))
           .resize({ ...OG_SIZE, fit: 'cover' })
           .jpeg({ quality: 82 })

@@ -68,20 +68,13 @@ Example entry:
 
 ## Adding a Blog Post
 
-Create `src/assets/blog/<slug>/post.md` with its images alongside it. The folder name becomes the URL (`/blog/<slug>`).
-
-```md
----
-title: The system is the craft
-date: "2026-12-23"
-description: Shown on the blog page and in link previews.
-cover: ./cover.jpg
-coverAlt: What the cover shows
-xUrl: https://x.com/... # optional, adds a "View on X" button
----
-
-Post text in markdown. Images: ![Alt text](./image.jpg)
+```bash
+npm run blog:new "Your post title"
 ```
+
+This copies `src/assets/blog/_post-template.md` to `src/assets/blog/<slug>/post.md` with the title and today's date filled in. The folder name becomes the URL (`/blog/<slug>`). Put images in the same folder.
+
+The blog list, article ticker, image sizing and link preview all come from that one file. The template shows every element the layout styles.
 
 ## Project Structure
 
